@@ -1,0 +1,805 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Gond">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Go里面为啥特喜欢用[]byte？Golang开发过程中，我们会发现很多地方都会使用[]byte  读个 HTTP body 是 []byte Redis 客户端拿回来是 []byte Kafka 消息也是 []byte 就连很多库的 API 参数，也都爱用 []byte  看着一堆 []byte、string 来回转，心里难免有点烦：不能统一用 string 吗？到底为啥 Go 里面这么偏爱 [">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Go里面为啥喜欢用[]byte">
+<meta property="og:url" content="http://gondmhd.github.io/2026/04/08/go/Go%E9%87%8C%E9%9D%A2%E4%B8%BA%E5%95%A5%E5%96%9C%E6%AC%A2%E7%94%A8[]byte/index.html">
+<meta property="og:site_name" content="Gond">
+<meta property="og:description" content="Go里面为啥特喜欢用[]byte？Golang开发过程中，我们会发现很多地方都会使用[]byte  读个 HTTP body 是 []byte Redis 客户端拿回来是 []byte Kafka 消息也是 []byte 就连很多库的 API 参数，也都爱用 []byte  看着一堆 []byte、string 来回转，心里难免有点烦：不能统一用 string 吗？到底为啥 Go 里面这么偏爱 [">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-04-08T02:48:51.413Z">
+<meta property="article:modified_time" content="2026-04-08T02:48:51.413Z">
+<meta property="article:author" content="Gond">
+<meta property="article:tag" content="Go">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>Go里面为啥喜欢用[]byte - Gond</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"gondmhd.github.io","root":"/","version":"1.9.5","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Gond</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Go里面为啥喜欢用[]byte"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-04-08 10:48" pubdate>
+          2026年4月8日 上午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          5.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          44 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Go里面为啥喜欢用[]byte</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="Go里面为啥特喜欢用-byte？"><a href="#Go里面为啥特喜欢用-byte？" class="headerlink" title="Go里面为啥特喜欢用[]byte？"></a>Go里面为啥特喜欢用[]byte？</h1><p>Golang开发过程中，我们会发现很多地方都会使用[]byte</p>
+<ul>
+<li>读个 HTTP body 是 <code>[]byte</code></li>
+<li>Redis 客户端拿回来是 <code>[]byte</code></li>
+<li>Kafka 消息也是 <code>[]byte</code></li>
+<li>就连很多库的 API 参数，也都爱用 <code>[]byte</code></li>
+</ul>
+<p>看着一堆 <code>[]byte</code>、<code>string</code> 来回转，心里难免有点烦：不能统一用 <code>string</code> 吗？到底为啥 Go 里面这么偏爱 <code>[]byte</code>？</p>
+<blockquote>
+<p><strong>string 和 []byte 在 Go 里到底啥关系</strong></p>
+</blockquote>
+<p>Go 里的 <code>string</code> 有两个特点：</p>
+<ol>
+<li>只读，不能改</li>
+<li>语义上就是一段 UTF-8 文本</li>
+</ol>
+<p>而 <code>[]byte</code> 呢，就是一段“裸”二进制：能是 UTF-8，也能是图片、压缩包、protobuf，什么都行，而且可以改。</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs go">s := <span class="hljs-string">&quot;hello&quot;</span><br>b := []<span class="hljs-type">byte</span>(s)<br><br><span class="hljs-comment">// b 可以改</span><br>b[<span class="hljs-number">0</span>] = <span class="hljs-string">&#x27;H&#x27;</span><br><br><span class="hljs-comment">// 但 s 不会变，还是 &quot;hello&quot;</span><br>fmt.Println(s)<br>fmt.Println(<span class="hljs-type">string</span>(b)) <span class="hljs-comment">// &quot;Hello&quot;</span><br></code></pre></td></tr></table></figure>
+
+<p>可以把它理解成：</p>
+<ul>
+<li>string →“只读标签”：适合展示、日志、配置、业务字段</li>
+<li>[]byte →“工作用砖头”：适合传输、缓冲、编码解码、反复改来改去</li>
+</ul>
+<p>💡 <strong>String本质是不可变的 UTF-8 编码字节序列</strong>（注意：Go 的 string 不是字符序列，而是字节序列，len (string) 返回的是字节数，而非字符数），底层字节数组是 <strong>只读的</strong>，任何对 string 的 “修改” 都会生成新的 string 对象，原对象不会改变。</p>
+<p>这俩之间转换是允许的，但注意一个点：<strong>正常转换是会拷贝内存的</strong>。</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs go">b := []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;hello&quot;</span>) <span class="hljs-comment">// 分配一次</span><br>s := <span class="hljs-type">string</span>(b)       <span class="hljs-comment">// 再拷贝一次</span><br><br><span class="hljs-comment">// 两块内存，互不影响</span><br></code></pre></td></tr></table></figure>
+
+<p>这一点跟很多人想象的不一样，很多人以为只是“类型视图”变化，实际上 Go 默认是帮你做了一次 copy，用的越频繁，对性能越难看。</p>
+<blockquote>
+<p><strong>标准库、三方库都爱用 []byte</strong></p>
+</blockquote>
+<p>标准库那些“入口”的接口，基本都跟 <code>[]byte</code> 有缘：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-keyword">type</span> Reader <span class="hljs-keyword">interface</span> &#123;<br>    Read(p []<span class="hljs-type">byte</span>) (n <span class="hljs-type">int</span>, err <span class="hljs-type">error</span>)<br>&#125;<br><br><span class="hljs-keyword">type</span> Writer <span class="hljs-keyword">interface</span> &#123;<br>    Write(p []<span class="hljs-type">byte</span>) (n <span class="hljs-type">int</span>, err <span class="hljs-type">error</span>)<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>所有 I&#x2F;O 相关的东西——网络、文件、压缩、加密——最终都在读写 <code>[]byte</code>，而不是 <code>string</code>。原因其实很现实：</p>
+<ol>
+<li>I&#x2F;O 本身就不是“文本”，而是“字节流”</li>
+<li>你不知道对方发的内容是不是 UTF-8 文本，直接当 string 有风险</li>
+<li>有很多协议要求你按字节操作（长度、校验和、二进制协议头），<code>[]byte</code> 更自然</li>
+</ol>
+<p>比如最典型的 TCP 连接读取：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs go"><br><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">handleConn</span><span class="hljs-params">(conn net.Conn)</span></span> &#123;<br>    <span class="hljs-keyword">defer</span> conn.Close()<br><br>    buf := <span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">4096</span>)<br>    n, err := conn.Read(buf)<br>    <span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> &#123;<br>        <span class="hljs-keyword">return</span><br>    &#125;<br><br>    <span class="hljs-comment">// 这里你可以先当 []byte 用</span><br>    data := buf[:n]<br><br>    <span class="hljs-comment">// 确定是 UTF-8 文本、且业务层要字符串，再转</span><br>    msg := <span class="hljs-type">string</span>(data)<br>    fmt.Println(<span class="hljs-string">&quot;recv:&quot;</span>, msg)<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>如果标准库搞成 <code>Read(p string)</code>，那你根本没法往里写二进制协议，只能围着文本打转，那 Go 直接失去半条命。</p>
+<blockquote>
+<p><strong>性能层面：少拷贝、少分配、少 GC</strong></p>
+</blockquote>
+<p>你可以想象一个简单的 HTTP 服务：</p>
+<ol>
+<li>从网络读请求（<code>[]byte</code>）</li>
+<li>把 body 转成 <code>string</code></li>
+<li>业务处理后再转回 <code>[]byte</code> 写回客户端</li>
+</ol>
+<p>如果每一步都在 <code>[]byte</code> 和 <code>string</code> 之间来回倒腾，你的 QPS 上不去，很大概率就死在这堆 copy 上了。</p>
+<p>简单写个小 demo 感受一下：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">BenchmarkStringByte</span><span class="hljs-params">(b *testing.B)</span></span> &#123;<br>    src := strings.Repeat(<span class="hljs-string">&quot;hello world&quot;</span>, <span class="hljs-number">100</span>)<br><br>    b.Run(<span class="hljs-string">&quot;string-&gt;[]byte&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(b *testing.B)</span></span> &#123;<br>        <span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; b.N; i++ &#123;<br>            _ = []<span class="hljs-type">byte</span>(src)<br>        &#125;<br>    &#125;)<br><br>    b.Run(<span class="hljs-string">&quot;[]byte-&gt;string&quot;</span>, <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">(b *testing.B)</span></span> &#123;<br>        bs := []<span class="hljs-type">byte</span>(src)<br>        <span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; b.N; i++ &#123;<br>            _ = <span class="hljs-type">string</span>(bs)<br>        &#125;<br>    &#125;)<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>跑出来你会发现，转换本身就挺花时间，而且会产生大量临时对象，增加 GC 压力。</p>
+<p>现实项目里，如果链路很长、调用很频繁，多加几层“无脑 string 转 []byte”，性能掉个几十个点一点不夸张。</p>
+<p>所以库的作者干脆摊牌：</p>
+<ul>
+<li>统一用 <code>[]byte</code> 作为“原材料”</li>
+<li>在业务最上层，哪里需要展示、日志、模板渲染，再转成 <code>string</code></li>
+</ul>
+<p>这样扩展性、性能都比较均衡。</p>
+<blockquote>
+<p><strong>可变 vs 不可变：谁负责“加工”，谁负责“展示”</strong></p>
+</blockquote>
+<p>再看一个很日常的场景：你要构造一段响应内容，中间不停地拼接各种字段。</p>
+<p>如果你用的是 string，每次拼接都是新建一份</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs go">s := <span class="hljs-string">&quot;user:&quot;</span><br>s += user.Name<br>s += <span class="hljs-string">&quot;, age:&quot;</span><br>s += strconv.Itoa(user.Age)<br><span class="hljs-comment">// 每次 += 都有可能分配</span><br></code></pre></td></tr></table></figure>
+
+<p>更推荐的写法是用 <code>[]byte</code> + buffer 来回折腾，最后一次性转 string 或直接写出去：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-keyword">var</span> buf bytes.Buffer<br><br>buf.WriteString(<span class="hljs-string">&quot;user:&quot;</span>)<br>buf.WriteString(user.Name)<br>buf.WriteString(<span class="hljs-string">&quot;, age:&quot;</span>)<br>buf.WriteString(strconv.Itoa(user.Age))<br><br><span class="hljs-comment">// 1. 直接拿 []byte 写给客户端</span><br>w.Write(buf.Bytes())<br><br><span class="hljs-comment">// 2. 或者确实要 string，再转一次</span><br>s := buf.String()<br></code></pre></td></tr></table></figure>
+
+<p>责任就很清楚：</p>
+<ul>
+<li><code>[]byte</code> &#x2F; <code>bytes.Buffer</code>：负责在内存里当“工作区”</li>
+<li><code>string</code>：负责最后一步“变成人能看的东西”</li>
+</ul>
+<p>这也是为什么你看很多高性能项目（比如网关、RPC 框架），内部各种 buffer 复用、<code>[]byte</code> 池，业务层才是 <code>string</code>。</p>
+<blockquote>
+<p><strong>说几个非常典型的 []byte 使用方式</strong></p>
+</blockquote>
+<p><strong>1. HTTP body：进来是 []byte，出去也是 []byte</strong></p>
+<p>很多人一拿到 <code>http.Request</code> 就手快成这样：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs go">body, _ := io.ReadAll(r.Body)<br>text := <span class="hljs-type">string</span>(body) <span class="hljs-comment">// 先转一波</span><br><span class="hljs-comment">// 后面各种传 text</span><br></code></pre></td></tr></table></figure>
+
+<p>稍微克制一点，其实可以只在真正需要 string 的时候才转：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs go"><br>body, _ := io.ReadAll(r.Body) <span class="hljs-comment">// body 是 []byte</span><br><br><span class="hljs-comment">// 1. 假如直接 JSON 反序列化，其实不用 string</span><br><span class="hljs-keyword">var</span> req CreateUserReq<br><span class="hljs-keyword">if</span> err := json.Unmarshal(body, &amp;req); err != <span class="hljs-literal">nil</span> &#123;<br>    <span class="hljs-comment">// handle error</span><br>&#125;<br><br><span class="hljs-comment">// 2. 日志确实要文本，这时候转一次够了</span><br>log.Printf(<span class="hljs-string">&quot;raw body=%s&quot;</span>, <span class="hljs-type">string</span>(body))<br><br><span class="hljs-comment">// 3. 回包可以直接组 []byte</span><br>resp, _ := json.Marshal(SuccessResp&#123;ID: <span class="hljs-number">123</span>&#125;)<br>w.Write(resp)<br></code></pre></td></tr></table></figure>
+
+<p><strong>真正必要的 string 次数很少</strong>，多数工作其实可以在 <code>[]byte</code> 维度搞定。</p>
+<p><strong>2. 中间件／网关的“透传”</strong></p>
+<p>做网关的时候很常见：你拿到上游请求 body，要稍微动动手脚，然后转发到下游。用 <code>[]byte</code> 会舒服很多：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs go">body, _ := io.ReadAll(r.Body)<br><br><span class="hljs-comment">// 做一点修改，比如加个字段</span><br><span class="hljs-keyword">var</span> m <span class="hljs-keyword">map</span>[<span class="hljs-type">string</span>]<span class="hljs-keyword">interface</span>&#123;&#125;<br>_ = json.Unmarshal(body, &amp;m)<br>m[<span class="hljs-string">&quot;trace_id&quot;</span>] = traceID<br><br>newBody, _ := json.Marshal(m)<br><br><span class="hljs-comment">// 直接用 []byte 当下游请求 body</span><br>req, _ := http.NewRequest(http.MethodPost, backendURL, bytes.NewReader(newBody))<br>resp, _ := http.DefaultClient.Do(req)<br></code></pre></td></tr></table></figure>
+
+<p>整个过程中，哪怕你要打很多日志、打监控，都可以尽量在 <code>[]byte</code> 上处理，避免来回转。</p>
+<blockquote>
+<p><strong>什么时候老老实实用 string 呢？</strong></p>
+</blockquote>
+<p>说了半天 <code>[]byte</code> 好，别走极端。业务里有不少场景，用 string 就是更合理。</p>
+<p><strong>只要这个东西语义上是“文本”，而不是“原始数据”，倾向用 string。</strong></p>
+<p>比如：</p>
+<ul>
+<li><code>User.Name</code>、<code>Address.City</code> 这种结构体字段，用 string</li>
+<li>日志里的 message、error 信息，string</li>
+<li>模板引擎渲染 HTML、邮件、短信内容，string</li>
+<li><code>map[string]T</code> 里的 key，大多数时候也是 string（除非你真的要用二进制 key）</li>
+</ul>
+<p>而 <code>[]byte</code> 更适合：</p>
+<ul>
+<li>文件内容、网络报文、图片、压缩包</li>
+<li>加解密、压缩、哈希、校验和</li>
+<li>高性能日志／监控系统里，暂存还没落盘的数据块</li>
+</ul>
+<p>简单来讲：<strong>有业务含义的文字 → string；没有业务含义的原始数据 → []byte</strong>。</p>
+<blockquote>
+<p><strong>[]byte 的几个小坑，顺手提一下</strong></p>
+</blockquote>
+<p><strong>1. 切片复用导致“神秘串改”</strong></p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs go">buf := <span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1024</span>)<br><br><span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++ &#123;<br>    line := fmt.Sprintf(<span class="hljs-string">&quot;line %d\n&quot;</span>, i)<br>    buf = <span class="hljs-built_in">append</span>(buf, line...)<br>    doSomething(buf)<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>如果 <code>doSomething</code> 里把 <code>buf</code> 存起来以后再用，而外层还在往这个 <code>buf</code> 继续 append，就会出现“之前那几行怎么也变了”的情况，因为它们其实共享底层 array。</p>
+<p>更典型的坑是这样的：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">copyBytes</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> &#123;<br>    <span class="hljs-comment">// 以为“复制”了一份，其实只复制了切片头</span><br>    <span class="hljs-keyword">return</span> b<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>这个函数根本没 copy 内容，只是多了个指向同一块内存的 view。要真复制数据必须这样：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">copyBytes</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> []<span class="hljs-type">byte</span> &#123;<br>    dst := <span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-built_in">len</span>(b))<br>    <span class="hljs-built_in">copy</span>(dst, b)<br>    <span class="hljs-keyword">return</span> dst<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>2. 长时间持有很小切片，导致大块内存无法释放</strong></p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs go">data := <span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-number">1024</span>*<span class="hljs-number">1024</span>) <span class="hljs-comment">// 1MB</span><br>small := data[<span class="hljs-number">0</span>:<span class="hljs-number">10</span>]<br><br><span class="hljs-comment">// small 只用 10 字节，但背后整个 1MB 都会被 GC 保留</span><br>_ = small<br></code></pre></td></tr></table></figure>
+
+<p>在你以为“我只是取了前 10 个字节”的时候，其实是把整块 1MB 都绑在了 <code>small</code> 上，GC 没办法只回收后面那一截。</p>
+<p>所以如果你要长期保存一个很小的切片，最好 copy 一份：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs go">tmp := <span class="hljs-built_in">make</span>([]<span class="hljs-type">byte</span>, <span class="hljs-built_in">len</span>(small))<br><span class="hljs-built_in">copy</span>(tmp, small)<br>small = tmp<br></code></pre></td></tr></table></figure>
+
+<p><strong>3. 为了省一次 copy 用 unsafe 转换 string &#x2F; []byte</strong></p>
+<p>网上很多“优化技巧”会给你整这种：</p>
+<figure class="highlight go"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs go"><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">bytesToString</span><span class="hljs-params">(b []<span class="hljs-type">byte</span>)</span></span> <span class="hljs-type">string</span> &#123;<br>    <span class="hljs-keyword">return</span> *(*<span class="hljs-type">string</span>)(unsafe.Pointer(&amp;b))<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>是的，这样可以做到 0 拷贝转换，但是：</p>
+<ul>
+<li>如果后面你改了 <code>b[0]</code>，对应的 string 内容也跟着变，完全违背了 string 不可变的语义</li>
+<li>一不小心就和其他库互相影响，bug 特别隐蔽</li>
+</ul>
+<p>一般只有在非常核心、非常热的路径上、且自己能完全掌控调用方行为时，才会考虑这种手段。日常业务里老老实实让编译器帮你拷贝一份，心态会平和很多。</p>
+<p>其实你发现没，Go 把底层很多细节“坦白”给你看：</p>
+<ul>
+<li>I&#x2F;O 全是 <code>[]byte</code></li>
+<li>协议操作就让你自己按字节弄</li>
+<li>string 明明可以做成“共享底层内存”，但语言设计刻意让它不可变</li>
+</ul>
+<p>这样做不是为了让你写代码更难看，而是：</p>
+<ul>
+<li>网络 &#x2F; 存储天然是“字节”，<code>[]byte</code> 就是最自然的抽象</li>
+<li>性能敏感场景，可以显式控制什么时候拷贝、什么时候复用</li>
+<li>业务层想轻松一点，就用 string；往下一层，就得动手碰 <code>[]byte</code></li>
+</ul>
+<p>所以你以后再看到那个熟悉的 <code>[]byte</code>，别烦，它其实就是 Go 在提醒你： 这里离“真实世界的那串比特”很近了，你可以比别的语言，多掌控一点东西。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Go%E7%AC%94%E8%AE%B0/" class="category-chain-item">Go笔记</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Go/" class="print-no-link">#Go</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Go里面为啥喜欢用[]byte</div>
+      <div>http://gondmhd.github.io/2026/04/08/go/Go里面为啥喜欢用[]byte/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Gond</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年4月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/04/08/go/Go%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7pprof/" title="Go性能分析工具pprof">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Go性能分析工具pprof</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/04/08/go/GO%E8%A7%A3%E9%87%8A%E5%99%A8%E5%A4%9A%E7%89%88%E6%9C%AC%E5%AE%89%E8%A3%85/" title="gvm版本管理">
+                        <span class="hidden-mobile">gvm版本管理</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
