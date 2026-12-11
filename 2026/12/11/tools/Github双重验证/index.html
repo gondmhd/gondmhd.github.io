@@ -1,0 +1,679 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Gond">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="因为在Github上面发布了仓库应用，提示需要强制开启 GitHub 双重验证（2FA），开启后，用密码登录时，GitHub 还会要求完成一次身份验证。如果平时主要在电脑上用 GitHub，可以让浏览器里的 Authenticator 扩展生成 6 位动态验证码。这篇文章记录从安装扩展、绑定 GitHub 到保存恢复码的完整流程。 推荐大家使用身份验证器应用程序和浏览器扩展程序的方法来进行二次验证">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GitHub 双重验证的浏览器插件设置指南">
+<meta property="og:url" content="http://gondmhd.github.io/2026/12/11/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/index.html">
+<meta property="og:site_name" content="Gond">
+<meta property="og:description" content="因为在Github上面发布了仓库应用，提示需要强制开启 GitHub 双重验证（2FA），开启后，用密码登录时，GitHub 还会要求完成一次身份验证。如果平时主要在电脑上用 GitHub，可以让浏览器里的 Authenticator 扩展生成 6 位动态验证码。这篇文章记录从安装扩展、绑定 GitHub 到保存恢复码的完整流程。 推荐大家使用身份验证器应用程序和浏览器扩展程序的方法来进行二次验证">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133700-30tqoq.png?raw=true">
+<meta property="og:image" content="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133941-7z8az3.png?raw=true">
+<meta property="og:image" content="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134301-ze9606.png?raw=true">
+<meta property="og:image" content="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134724-aajyyb.png?raw=true">
+<meta property="article:published_time" content="2026-12-11T04:55:00.000Z">
+<meta property="article:modified_time" content="2026-12-11T06:30:32.100Z">
+<meta property="article:author" content="Gond">
+<meta property="article:tag" content="Tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133700-30tqoq.png?raw=true">
+  
+  
+  
+  <title>GitHub 双重验证的浏览器插件设置指南 - Gond</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"gondmhd.github.io","root":"/","version":"1.9.5","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>Gond</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="GitHub 双重验证的浏览器插件设置指南"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-11 12:55" pubdate>
+          2026年12月11日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          14 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">GitHub 双重验证的浏览器插件设置指南</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>因为在Github上面发布了仓库应用，提示需要强制开启 GitHub 双重验证（2FA），开启后，用密码登录时，GitHub 还会要求完成一次身份验证。如果平时主要在电脑上用 GitHub，可以让浏览器里的 Authenticator 扩展生成 6 位动态验证码。这篇文章记录从安装扩展、绑定 GitHub 到保存恢复码的完整流程。</p>
+<p>推荐大家使用<a target="_blank" rel="noopener" href="https://zhida.zhihu.com/search?content_id=255257606&content_type=Article&match_order=1&q=%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%E5%99%A8&zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTcxMzY5NTUsInEiOiLouqvku73pqozor4HlmagiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyNTUyNTc2MDYsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.pVmBZi2_Oh9c_zLAf6Euw4lFIw--c54tJoHS5NuITYo&zhida_source=entity">身份验证器</a>应用程序和浏览器扩展程序的方法来进行二次验证。如<a href="https://link.zhihu.com/?target=https://support.1password.com/one-time-passwords/">1Password</a>、<a href="https://link.zhihu.com/?target=https://authy.com/guides/github/">Authy</a>、<u><a href="https://link.zhihu.com/?target=https://www.microsoft.com/en-us/account/authenticator/">Microsoft Authenticator</a></u>等，会生成一次性密码，在登录时提示时用作第二个因素来验证您的身份。</p>
+<h2 id="1-安装-Authenticator-扩展"><a href="#1-安装-Authenticator-扩展" class="headerlink" title="1. 安装 Authenticator 扩展"></a>1. 安装 Authenticator 扩展</h2><p>打开 Authenticator 官网，选择 Chrome、Edge 或 Firefox 对应的扩展商店安装。以 Chrome 为例，安装后点击地址栏右侧的拼图图标，在 <strong>Authenticator</strong> 旁点图钉，之后就能直接从工具栏打开它。<a target="_blank" rel="noopener" href="https://authenticator.cc/">Authenticator 官网</a></p>
+<p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133700-30tqoq.png?raw=true" srcset="/img/loading.gif" lazyload alt="在 Chrome 的扩展菜单中固定 Authenticator"></p>
+<h2 id="2-打开-GitHub-的双重验证设置"><a href="#2-打开-GitHub-的双重验证设置" class="headerlink" title="2. 打开 GitHub 的双重验证设置"></a>2. 打开 GitHub 的双重验证设置</h2><ol>
+<li>登录 GitHub，点击右上角头像，选择 <strong>Settings</strong>。</li>
+<li>在左侧 <strong>Access</strong> 一栏进入 <strong>Password and authentication</strong>。</li>
+<li>在 <strong>Two-factor authentication</strong> 区域点击 <strong>Enable two-factor authentication</strong>，进入验证器设置，找到 <strong>Scan the QR code</strong>。</li>
+</ol>
+<p>也可以登录后直接打开设置页。<a target="_blank" rel="noopener" href="https://github.com/settings/security">GitHub 密码与身份验证设置</a></p>
+<p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133941-7z8az3.png?raw=true" srcset="/img/loading.gif" lazyload alt="GitHub 的验证器设置页面"></p>
+<blockquote>
+<p>如果已经开启双重验证，要把验证码迁移到浏览器，可以在 <strong>Two-factor methods</strong> 中编辑 <strong>Authenticator app</strong>。等新验证码通过验证并保存设置后，再移除旧验证器里的 GitHub 条目。<a target="_blank" rel="noopener" href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/changing-your-two-factor-authentication-method">GitHub 更改 2FA 方法</a></p>
+</blockquote>
+<h2 id="3-扫描二维码并验证"><a href="#3-扫描二维码并验证" class="headerlink" title="3. 扫描二维码并验证"></a>3. 扫描二维码并验证</h2><ol>
+<li>保持 GitHub 的二维码页面打开，点击浏览器工具栏上的 <strong>Authenticator</strong>。</li>
+<li>点击扩展窗口右上角的扫码图标，在网页上拖出一个方框，把完整的二维码框进去。</li>
+<li>扩展中出现 GitHub 条目后，将当前显示的 6 位数字填入 GitHub 的验证码输入框。验证码快到期时，可以等它刷新后再输入。</li>
+</ol>
+<p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134301-ze9606.png?raw=true" srcset="/img/loading.gif" lazyload alt="Authenticator 扩展右上角的扫码图标"></p>
+<p><strong>完成绑定</strong>：插件会自动生成 ​<strong>6位数动态验证码</strong>，填到GitHub页面的输入框 → 点击Save。</p>
+<h3 id="扫码失败时手动添加"><a href="#扫码失败时手动添加" class="headerlink" title="扫码失败时手动添加"></a>扫码失败时手动添加</h3><p>在 GitHub 的二维码下方点击 <strong>setup key</strong>。打开扩展，点击铅笔图标，再点击 **+**，选择 <strong>Manual Entry</strong>。把 <strong>Issuer</strong> 填为 GitHub，把 GitHub 显示的设置密钥填到 <strong>Secret</strong>，点击 <strong>OK</strong>。然后回到 GitHub，输入扩展刚生成的 6 位验证码。<a target="_blank" rel="noopener" href="https://authenticator.cc/docs/en/quickstart.html#add-an-account-manually">Authenticator 手动添加说明</a></p>
+<p>设置二维码和 <strong>setup key</strong> 都能用来生成后续验证码。分享截图、录屏或发布博客时，记得遮住这两处，也要遮住恢复码。</p>
+<h2 id="4-保存恢复码"><a href="#4-保存恢复码" class="headerlink" title="4. 保存恢复码"></a>4. 保存恢复码</h2><ol>
+<li>验证通过后，在 GitHub 的 <strong>Save your recovery codes</strong> 页面下载恢复码，存到可信的密码管理器或加密的离线位置。</li>
+<li>确认能找到备份后，点击 <strong>I have saved my recovery codes</strong> 完成启用。</li>
+<li>保留当前已登录的窗口，再开一个无痕窗口测试登录。GitHub 提示输入验证码时，从原窗口的 Authenticator 扩展获取 6 位验证码，填到无痕窗口的 GitHub 登录页。</li>
+</ol>
+<p><em>图 4　启用后可以从 <strong>Recovery codes → View</strong> 再次查看恢复码。来源为 <a target="_blank" rel="noopener" href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods">GitHub 2FA 恢复方法</a>。</em></p>
+<p>每条恢复码只能用一次。重装系统、更换电脑或删除浏览器配置前，确认手上还有恢复码或另一种可用的登录验证方式，例如 GitHub Mobile 或安全密钥。<a target="_blank" rel="noopener" href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods">GitHub 2FA 恢复方法</a></p>
+<p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134724-aajyyb.png?raw=true" srcset="/img/loading.gif" lazyload alt="查看恢复码 以及生成新恢复码路径"></p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>填了验证码还是报错？</strong> 确认选对了 GitHub 账号条目，等下一组数字刷新后重试。如果仍然失败，检查电脑是否已经自动同步系统时间。TOTP 根据当前时间生成验证码。<a target="_blank" rel="noopener" href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/troubleshooting-two-factor-authentication-issues">GitHub 2FA 排查文档</a></li>
+<li><strong>同时想在手机上生成验证码？</strong> 首次绑定时，可以在提交验证码前用手机验证器和浏览器扩展分别扫描同一个二维码。如果设置页已关闭又没有留存密钥，可以编辑现有的验证器配置，用两个设备扫描新的二维码。<a target="_blank" rel="noopener" href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication">GitHub 2FA 配置文档</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Tools/" class="category-chain-item">Tools</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Tools/" class="print-no-link">#Tools</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>GitHub 双重验证的浏览器插件设置指南</div>
+      <div>http://gondmhd.github.io/2026/12/11/tools/Github双重验证/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Gond</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月11日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/11/tools/%E5%8A%9E%E5%85%AC%E5%B7%A5%E5%85%B7/" title="开发工具">
+                        <span class="hidden-mobile">开发工具</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

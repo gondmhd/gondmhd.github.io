@@ -4,6 +4,31 @@
   
   
   <entry>
+    <title>GitHub 双重验证的浏览器插件设置指南</title>
+    <link href="/2026/12/11/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/"/>
+    <url>/2026/12/11/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/</url>
+    
+    <content type="html"><![CDATA[<p>因为在Github上面发布了仓库应用，提示需要强制开启 GitHub 双重验证（2FA），开启后，用密码登录时，GitHub 还会要求完成一次身份验证。如果平时主要在电脑上用 GitHub，可以让浏览器里的 Authenticator 扩展生成 6 位动态验证码。这篇文章记录从安装扩展、绑定 GitHub 到保存恢复码的完整流程。</p><p>推荐大家使用<a href="https://zhida.zhihu.com/search?content_id=255257606&content_type=Article&match_order=1&q=%E8%BA%AB%E4%BB%BD%E9%AA%8C%E8%AF%81%E5%99%A8&zd_token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ6aGlkYV9zZXJ2ZXIiLCJleHAiOjE3OTcxMzY5NTUsInEiOiLouqvku73pqozor4HlmagiLCJ6aGlkYV9zb3VyY2UiOiJlbnRpdHkiLCJjb250ZW50X2lkIjoyNTUyNTc2MDYsImNvbnRlbnRfdHlwZSI6IkFydGljbGUiLCJtYXRjaF9vcmRlciI6MSwiemRfdG9rZW4iOm51bGx9.pVmBZi2_Oh9c_zLAf6Euw4lFIw--c54tJoHS5NuITYo&zhida_source=entity">身份验证器</a>应用程序和浏览器扩展程序的方法来进行二次验证。如<a href="https://link.zhihu.com/?target=https://support.1password.com/one-time-passwords/">1Password</a>、<a href="https://link.zhihu.com/?target=https://authy.com/guides/github/">Authy</a>、<u><a href="https://link.zhihu.com/?target=https://www.microsoft.com/en-us/account/authenticator/">Microsoft Authenticator</a></u>等，会生成一次性密码，在登录时提示时用作第二个因素来验证您的身份。</p><h2 id="1-安装-Authenticator-扩展"><a href="#1-安装-Authenticator-扩展" class="headerlink" title="1. 安装 Authenticator 扩展"></a>1. 安装 Authenticator 扩展</h2><p>打开 Authenticator 官网，选择 Chrome、Edge 或 Firefox 对应的扩展商店安装。以 Chrome 为例，安装后点击地址栏右侧的拼图图标，在 <strong>Authenticator</strong> 旁点图钉，之后就能直接从工具栏打开它。<a href="https://authenticator.cc/">Authenticator 官网</a></p><p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133700-30tqoq.png?raw=true" alt="在 Chrome 的扩展菜单中固定 Authenticator"></p><h2 id="2-打开-GitHub-的双重验证设置"><a href="#2-打开-GitHub-的双重验证设置" class="headerlink" title="2. 打开 GitHub 的双重验证设置"></a>2. 打开 GitHub 的双重验证设置</h2><ol><li>登录 GitHub，点击右上角头像，选择 <strong>Settings</strong>。</li><li>在左侧 <strong>Access</strong> 一栏进入 <strong>Password and authentication</strong>。</li><li>在 <strong>Two-factor authentication</strong> 区域点击 <strong>Enable two-factor authentication</strong>，进入验证器设置，找到 <strong>Scan the QR code</strong>。</li></ol><p>也可以登录后直接打开设置页。<a href="https://github.com/settings/security">GitHub 密码与身份验证设置</a></p><p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-133941-7z8az3.png?raw=true" alt="GitHub 的验证器设置页面"></p><blockquote><p>如果已经开启双重验证，要把验证码迁移到浏览器，可以在 <strong>Two-factor methods</strong> 中编辑 <strong>Authenticator app</strong>。等新验证码通过验证并保存设置后，再移除旧验证器里的 GitHub 条目。<a href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/changing-your-two-factor-authentication-method">GitHub 更改 2FA 方法</a></p></blockquote><h2 id="3-扫描二维码并验证"><a href="#3-扫描二维码并验证" class="headerlink" title="3. 扫描二维码并验证"></a>3. 扫描二维码并验证</h2><ol><li>保持 GitHub 的二维码页面打开，点击浏览器工具栏上的 <strong>Authenticator</strong>。</li><li>点击扩展窗口右上角的扫码图标，在网页上拖出一个方框，把完整的二维码框进去。</li><li>扩展中出现 GitHub 条目后，将当前显示的 6 位数字填入 GitHub 的验证码输入框。验证码快到期时，可以等它刷新后再输入。</li></ol><p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134301-ze9606.png?raw=true" alt="Authenticator 扩展右上角的扫码图标"></p><p><strong>完成绑定</strong>：插件会自动生成 ​<strong>6位数动态验证码</strong>，填到GitHub页面的输入框 → 点击Save。</p><h3 id="扫码失败时手动添加"><a href="#扫码失败时手动添加" class="headerlink" title="扫码失败时手动添加"></a>扫码失败时手动添加</h3><p>在 GitHub 的二维码下方点击 <strong>setup key</strong>。打开扩展，点击铅笔图标，再点击 **+**，选择 <strong>Manual Entry</strong>。把 <strong>Issuer</strong> 填为 GitHub，把 GitHub 显示的设置密钥填到 <strong>Secret</strong>，点击 <strong>OK</strong>。然后回到 GitHub，输入扩展刚生成的 6 位验证码。<a href="https://authenticator.cc/docs/en/quickstart.html#add-an-account-manually">Authenticator 手动添加说明</a></p><p>设置二维码和 <strong>setup key</strong> 都能用来生成后续验证码。分享截图、录屏或发布博客时，记得遮住这两处，也要遮住恢复码。</p><h2 id="4-保存恢复码"><a href="#4-保存恢复码" class="headerlink" title="4. 保存恢复码"></a>4. 保存恢复码</h2><ol><li>验证通过后，在 GitHub 的 <strong>Save your recovery codes</strong> 页面下载恢复码，存到可信的密码管理器或加密的离线位置。</li><li>确认能找到备份后，点击 <strong>I have saved my recovery codes</strong> 完成启用。</li><li>保留当前已登录的窗口，再开一个无痕窗口测试登录。GitHub 提示输入验证码时，从原窗口的 Authenticator 扩展获取 6 位验证码，填到无痕窗口的 GitHub 登录页。</li></ol><p><em>图 4　启用后可以从 <strong>Recovery codes → View</strong> 再次查看恢复码。来源为 <a href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods">GitHub 2FA 恢复方法</a>。</em></p><p>每条恢复码只能用一次。重装系统、更换电脑或删除浏览器配置前，确认手上还有恢复码或另一种可用的登录验证方式，例如 GitHub Mobile 或安全密钥。<a href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods">GitHub 2FA 恢复方法</a></p><p><img src="https://raw.githubusercontent.com/gondmhd/blogImage/refs/heads/main/img/tools/Github%E5%8F%8C%E9%87%8D%E9%AA%8C%E8%AF%81/image-20261211-134724-aajyyb.png?raw=true" alt="查看恢复码 以及生成新恢复码路径"></p><h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul><li><strong>填了验证码还是报错？</strong> 确认选对了 GitHub 账号条目，等下一组数字刷新后重试。如果仍然失败，检查电脑是否已经自动同步系统时间。TOTP 根据当前时间生成验证码。<a href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/troubleshooting-two-factor-authentication-issues">GitHub 2FA 排查文档</a></li><li><strong>同时想在手机上生成验证码？</strong> 首次绑定时，可以在提交验证码前用手机验证器和浏览器扩展分别扫描同一个二维码。如果设置页已关闭又没有留存密钥，可以编辑现有的验证器配置，用两个设备扫描新的二维码。<a href="https://docs.github.com/zh/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication">GitHub 2FA 配置文档</a></li></ul>]]></content>
+    
+    
+    <categories>
+      
+      <category>Tools</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>Tools</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>开发工具</title>
     <link href="/2026/12/11/tools/%E5%8A%9E%E5%85%AC%E5%B7%A5%E5%85%B7/"/>
     <url>/2026/12/11/tools/%E5%8A%9E%E5%85%AC%E5%B7%A5%E5%85%B7/</url>
